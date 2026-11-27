@@ -1,18 +1,27 @@
 # Designing a URL Shortener
 
-A service like Bitly or TinyURL: users turn long URLs into short links, and
-anyone who opens a short link is redirected to the original.
-
 This write-up follows the [interview framework](../../learn/framework/index.md), one section per step.
+
+## The prompt
+
+The interviewer says:
+
+> Design a URL shortener like Bitly. Users paste a long URL and get a short
+> link they can share. Anyone who opens the short link lands on the original
+> page. Link owners want to know how many people clicked.
 
 ## 1. Understand the problem
 
-> "We're building a key-value lookup service. Users create short codes for
-> long URLs, and anyone with the code gets redirected. It's very read-heavy,
-> and redirects must be fast because they sit in front of every click. Short
-> codes must be unique, so creating them needs strong consistency."
+You restate it:
 
-- **Shape:** read-heavy (hundreds of redirects per link created), request/response.
+> "We're building a key-value lookup service. Users create short codes for
+> long URLs, anyone with the code gets redirected, and owners can see how
+> many clicks a link got. It's very read-heavy, and redirects must be fast
+> because they sit in front of every click. Short codes must be unique, so
+> creating them needs strong consistency."
+
+- **Shape:** read-heavy (hundreds of redirects per link created),
+  request/response. Hard correctness core: short codes must be unique.
 - **Category:** key-value lookup. Expect deep dives on code generation,
   caching and hot keys.
 
@@ -20,11 +29,71 @@ This write-up follows the [interview framework](../../learn/framework/index.md),
 
 ### Functional
 
+Walk through it as the person who makes a link and as the person who clicks
+it.
+
+**I paste a long URL. What do I get back?**\
+A short link like `sho.rt/abc123`.
+
+**Can I choose the code, and does the link last forever?**\
+The prompt doesn't say. Both change the design: a custom alias shares the
+namespace with generated codes, and expiry needs a cleanup plan and a "gone"
+response. Propose both as optional fields. Confirm with the interviewer.
+
+**I open a short link someone shared. What happens?**\
+The original page opens straight away.
+
+**I come back a week later. What do I want to know?**\
+How many people clicked. The prompt asks for it.
+
+**How do you know a link is mine?**\
+Users sign in to make links, so every link has an owner and only they see
+its stats. Accounts themselves (sign-up, passwords) stay out of scope.
+Confirm with the interviewer.
+
+**What else might I want?**\
+Changing where a link points, or a QR code for it. Each costs design time,
+so they're out of scope.
+
+Requirements:
+
 1. Users can create a short URL from a long URL, optionally with a custom alias and an expiry date.
 2. Users can open a short URL and be redirected to the original.
-3. Users can see how many clicks a link got. *(stretch goal)*
+3. Users can see how many clicks their link got.
 
 ### Non-functional
+
+Ask "how well?" for each quality that has a reason: from the prompt, the
+system's shape, or the domain.
+
+**How many links are made, and how many are opened?** (Scale, from "like Bitly")\
+About 100M new links a month and 1B redirects a day. Each link is made once
+and opened many times, so reads dominate. Confirm with the interviewer.
+
+**How fast must a redirect be?** (Latency, from "Anyone who opens the short link")\
+It sits in front of every click. Under 100 ms for 99% of redirects. Confirm
+with the interviewer.
+
+**What if it's down?** (Availability, from "Anyone who opens the short link")\
+Every shared link breaks at once. Redirects need 99.99%. Making new links can
+fail first. Confirm with the interviewer.
+
+**Can two different long URLs get the same short code?** (Consistency, from the shape)\
+Never: someone's link would open someone else's page. Codes must be unique.
+
+**What breaks if someone sees slightly old data?** (Consistency, from the shape)\
+Nothing much. Most reads come from caches, so some are a little old. A new
+link can take a second to work everywhere, and click counts can run a few
+minutes behind. Confirm with the interviewer.
+
+**Can a link ever be lost?** (Durability, from the domain)\
+Not before it expires. Links get printed on posters and shared for years.
+
+**Who might misuse it?** (Abuse, from the domain)\
+Spammers hide malicious URLs behind short links, and bots create links in bulk.
+
+Not asked here: ordering (no events whose order matters), dependencies (no
+outside service supplies the data) and cost (no budget given).
 
 | Quality | Target |
 |---|---|
@@ -32,7 +101,7 @@ This write-up follows the [interview framework](../../learn/framework/index.md),
 | Latency | Redirect p99 < 100 ms |
 | Availability | 99.99% for redirects; link creation can degrade first |
 | Consistency | Short codes are unique (strong). A new link may take ~1 s to work everywhere. Click counts may lag a few minutes. |
-| Durability | A created link is never lost |
+| Durability | A link is never lost before it expires |
 | Abuse | Rate-limit creation per user; reject known-malicious URLs |
 
 ### Out of scope
@@ -92,13 +161,15 @@ GET /{short_code}
 ```
 
 ```http
-GET /urls/{short_code}/stats        (stretch goal)
+GET /urls/{short_code}/stats
 Authorization: Bearer <token>
 
 → 200 OK   { "clicks": 1234 }
+→ 404 Not Found   no such link, or not yours
 ```
 
-- The owner comes from the auth token, never the body.
+- The owner comes from the auth token, never the body. Stats for someone
+  else's link return 404, the same as a missing link.
 - **302, not 301.** A 301 lets browsers cache the redirect, which cuts
   traffic but hides repeat clicks from us. Click counts are a requirement, so
   we take the extra traffic.
