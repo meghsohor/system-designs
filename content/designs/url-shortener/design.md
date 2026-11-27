@@ -55,7 +55,7 @@ Confirm with the interviewer.
 Changing where a link points, or a QR code for it. Each costs design time,
 so they're out of scope.
 
-Requirements:
+#### Functional requirements
 
 1. Users can create a short URL from a long URL, optionally with a custom alias and an expiry date.
 2. Users can open a short URL and be redirected to the original.
@@ -94,6 +94,8 @@ Spammers hide malicious URLs behind short links, and bots create links in bulk.
 
 Not asked here: ordering (no events whose order matters), dependencies (no
 outside service supplies the data) and cost (no budget given).
+
+#### Non-functional requirements
 
 | Quality | Target |
 |---|---|
