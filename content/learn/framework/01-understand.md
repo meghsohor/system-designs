@@ -49,9 +49,9 @@ deep dives are coming.
 ## Example
 
 > "So we're building a URL shortener: users turn long URLs into short codes,
-> and anyone with the code gets redirected. It's very read-heavy, maybe 100
-> reads per write, and redirects must be fast because they sit in front of
-> every click. Short codes must be unique, so that part needs strong
+> anyone with the code gets redirected, and owners can see how many clicks a
+> link got. It's very read-heavy, maybe 100 reads per write, and redirects
+> must be fast because they sit in front of every click. Short codes must be unique, so that part needs strong
 > consistency."
 
 ## Ask questions that change the design
