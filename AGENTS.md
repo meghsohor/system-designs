@@ -35,6 +35,8 @@ System design interview notes, published as an offline-first ebook at https://me
 - A page with nothing after its title shows as "Coming soon" and doesn't count towards progress.
 - Use relative `.md` links so they work on GitHub and on the site. Heading anchors use GitHub's slugs.
 - Name links after what the reader gets, never a file path: `[Full guide to requirements →](02-requirements.md)`.
+- A written design opens with `## The prompt`: "The interviewer says:", then the prompt in a blockquote. Keep it short and vague on purpose, but with the clues needed to find the requirements.
+  - In "2. Requirements", each question is bold and ends with `\` so its answer starts on the next line. After the questions, a `#### Functional requirements` or `#### Non-functional requirements` heading introduces the list or table. Questions are specific to the design. In questions, "I" is the user. Answers are plain statements with no speaker; one the prompt doesn't settle ends with "Confirm with the interviewer."
 - Diagrams for a design are drawn in Excalidraw. The `.excalidraw` source sits next to its exported `.svg` (export without the embedded scene); link the source by its GitHub URL, since it isn't part of the site.
   - Each part a note shows on its own is an Excalidraw frame, named after what it shows. Export each frame as SVG (select the frame → Export image, background off, 1×) next to the note, named after the frame in kebab case (`create-short-url.svg`), and use it as an image with a caption.
   - Excalidraw shows frame names and outlines in a full-drawing export; turn them off under View if they get in the way.

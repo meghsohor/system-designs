@@ -39,10 +39,13 @@ You lead. Propose, then ask for confirmation.
 
 **Goal:** turn a vague prompt into a concrete scope.
 
-- **Functional:** what users can do. Find them by walking through the user
-  journey step by step. Keep the top 3.
-- **Non-functional:** how well it must work. Pick the 3–5 that matter for this
-  system and put a number on each: "redirect p99 < 100 ms", not "low latency".
+- **Read the prompt for clues:** each phrase hints at a requirement. Re-read
+  it before moving on.
+- **Functional:** what users can do. Walk through the user journey and ask
+  what happens at each step. Keep the top 3.
+- **Non-functional:** how well it must work. Ask "how well?" in this system's
+  own terms. Pick the 3–5 that matter and put a number on each: "redirect
+  p99 < 100 ms", not "low latency".
 - **Consistency per feature:** choose it for each feature, not the whole
   system. Bookings need strong consistency; a feed can be eventual.
 - **Out of scope:** say explicitly what you're not building.
@@ -50,7 +53,7 @@ You lead. Propose, then ask for confirmation.
 **Mistakes to avoid:**
 - Confusing **ordering** with **strong consistency** (CAP). You can guarantee
   ordering per entity and still choose availability.
-- Forgetting things the prompt explicitly mentions. Re-read it.
+- Asking the same generic questions for every design.
 
 **Go deeper:** [Full guide to requirements →](02-requirements.md)
 
