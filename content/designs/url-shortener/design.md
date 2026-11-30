@@ -53,7 +53,7 @@ Confirm with the interviewer.
 
 **What else might I want?**\
 Changing where a link points, or a QR code for it. Each costs design time,
-so they're out of scope.
+so they're out of scope. Confirm with the interviewer.
 
 #### Functional requirements
 
@@ -88,9 +88,11 @@ minutes behind. Confirm with the interviewer.
 
 **Can a link ever be lost?** (Durability, from the domain)\
 Not before it expires. Links get printed on posters and shared for years.
+Confirm with the interviewer.
 
 **Who might misuse it?** (Abuse, from the domain)\
 Spammers hide malicious URLs behind short links, and bots create links in bulk.
+Confirm with the interviewer.
 
 Not asked here: ordering (no events whose order matters), dependencies (no
 outside service supplies the data) and cost (no budget given).
