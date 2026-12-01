@@ -288,6 +288,11 @@ const config = defineConfigWithTheme<ThemeConfig>({
     ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
     ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
     ['meta', { name: 'apple-mobile-web-app-title', content: 'System Design' }],
+    // Proves to Google Search Console that we own the site.
+    [
+      'meta',
+      { name: 'google-site-verification', content: 'QWNDW-kihjAd0kJQVkUbGKDcGm4h0llg8xr8kc98lNU' },
+    ],
     ['script', {}, textSizeScript()],
     ['script', {}, darkModeFallbackScript()],
   ],
